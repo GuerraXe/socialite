@@ -9,6 +9,7 @@ import { useSocial } from '../../lib/social/SocialProvider';
 import { usePaged, type Paged } from '../../lib/social/usePaged';
 import { Avatar } from '../account/Avatar';
 import { Button } from '../Button';
+import { Icon } from '../Icon';
 import { ReportButton } from '../safety/ReportButton';
 import { TextAreaField } from '../Field';
 import { EmptyState } from '../States';
@@ -95,7 +96,37 @@ function CommentItem({
   const [replyDraft, setReplyDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hearting, setHearting] = useState(false);
+  const [joinPrompt, setJoinPrompt] = useState(false);
   const { author } = comment;
+
+  /** Hearts or un-hearts straight away, and puts it back if saving fails. */
+  const toggleHeart = async () => {
+    if (!canReply) {
+      if (state.status === 'ready') setError('This account is suspended.');
+      else setJoinPrompt((open) => !open);
+      return;
+    }
+    if (hearting) return;
+    const on = !comment.liked_by_me;
+    const show = (liked: boolean, delta: number) =>
+      list.update(
+        (c) => c.id === comment.id,
+        (c) => ({ ...c, liked_by_me: liked, like_count: Math.max(0, c.like_count + delta) }),
+      );
+    setError(null);
+    setHearting(true);
+    show(on, on ? 1 : -1);
+    try {
+      if (on) await social.likeComment(comment.id);
+      else await social.unlikeComment(comment.id);
+    } catch (err) {
+      show(!on, on ? -1 : 1);
+      setError(message(err, 'Could not save your like. Try again.'));
+    } finally {
+      setHearting(false);
+    }
+  };
 
   const remove = async () => {
     setBusy(true);
@@ -126,7 +157,20 @@ function CommentItem({
           </Link>
           <TimeStamp iso={comment.created_at} className="post__time" />
           {comment.edited_at && <span className="post__edited">· edited</span>}
+          <button
+            type="button"
+            className={comment.liked_by_me ? 'action comment__heart action--on' : 'action comment__heart'}
+            aria-pressed={comment.liked_by_me}
+            aria-expanded={canReply ? undefined : joinPrompt}
+            onClick={toggleHeart}
+            disabled={hearting}
+            aria-label={`${comment.liked_by_me ? 'Unlike' : 'Like'} comment by @${author.username}, ${countLabel(comment.like_count, 'like')}`}
+          >
+            <Icon name="like" />
+            {comment.like_count > 0 && <span aria-hidden="true">{comment.like_count}</span>}
+          </button>
         </div>
+        {joinPrompt && <JoinPrompt action="like comments" onClose={() => setJoinPrompt(false)} />}
 
         {mode === 'edit' ? (
           <CommentForm

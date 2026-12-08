@@ -63,6 +63,9 @@ export interface Comment {
   created_at: string;
   edited_at: string | null;
   reply_count: number;
+  /** Hearts on this comment, and whether you gave one. */
+  like_count: number;
+  liked_by_me: boolean;
   author: PostAuthor;
 }
 
@@ -154,6 +157,9 @@ export interface SocialApi {
   /** Comments on a post (parentId null) or replies to a comment, oldest first. */
   comments(postId: string, parentId: string | null, cursor: Cursor | null): Promise<Page<Comment>>;
   addComment(postId: string, body: string, parentId: string | null): Promise<Comment>;
+  /** Hearts a comment (yours or anyone's). Hearting twice is fine. */
+  likeComment(commentId: string): Promise<void>;
+  unlikeComment(commentId: string): Promise<void>;
   editComment(commentId: string, body: string): Promise<{ edited_at: string | null }>;
   /** Deletes your own comment and the replies under it. */
   deleteComment(commentId: string): Promise<void>;
@@ -246,6 +252,8 @@ interface CommentRow {
   author_username: string;
   author_display_name: string | null;
   author_avatar_path: string | null;
+  like_count?: number;
+  liked_by_me?: boolean;
 }
 
 export function commentFromRow(r: CommentRow): Comment {
@@ -257,6 +265,8 @@ export function commentFromRow(r: CommentRow): Comment {
     created_at: r.created_at,
     edited_at: r.edited_at,
     reply_count: num(r.reply_count),
+    like_count: num(r.like_count ?? 0),
+    liked_by_me: !!r.liked_by_me,
     author: { id: r.author_id, username: r.author_username, display_name: r.author_display_name, avatar_path: r.author_avatar_path },
   };
 }
@@ -401,11 +411,23 @@ export function createSupabaseSocialApi(client: SupabaseClient, storage?: Storag
       const { data, error } = await client
         .from('comments')
         .insert({ post_id: postId, body, parent_id: parentId })
-        .select('id, post_id, parent_id, body, created_at, edited_at, reply_count, author:profiles!comments_author_id_fkey(id, username, display_name, avatar_path)')
+        .select('id, post_id, parent_id, body, created_at, edited_at, reply_count, like_count, author:profiles!comments_author_id_fkey(id, username, display_name, avatar_path)')
         .single();
       if (error) throw socialFailure(error);
-      const row = data as unknown as Omit<Comment, 'author'> & { author: Json };
-      return { ...row, reply_count: num(row.reply_count), author: authorFrom(row.author) };
+      const row = data as unknown as Omit<Comment, 'author' | 'liked_by_me'> & { author: Json };
+      return { ...row, reply_count: num(row.reply_count), like_count: num(row.like_count), liked_by_me: false, author: authorFrom(row.author) };
+    },
+
+    async likeComment(commentId) {
+      const { error } = await client.from('comment_likes').insert({ comment_id: commentId });
+      // 23505: already hearted (another tab, a double click). That's the wanted outcome.
+      if (error && error.code !== '23505') throw socialFailure(error);
+    },
+
+    async unlikeComment(commentId) {
+      // The rules only let you delete your own heart.
+      const { error } = await client.from('comment_likes').delete().eq('comment_id', commentId);
+      if (error) throw socialFailure(error);
     },
 
     async editComment(commentId, body) {

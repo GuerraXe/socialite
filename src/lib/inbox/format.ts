@@ -88,6 +88,8 @@ export function notificationText(n: AppNotification): { text: string; href: stri
       return { text: `${who} added you to ${group}`, href: n.conversation_id ? `/messages/${n.conversation_id}` : null };
     case 'group_removed':
       return { text: `${who} removed you from ${group}`, href: null };
+    case 'comment_like':
+      return { text: `${who} liked your comment`, href: n.post_id ? `/p/${n.post_id}` : null };
     case 'follow_request':
       return { text: `${who} asked to follow you`, href: n.actor.username ? `/u/${n.actor.username}` : null };
     case 'follow_accepted':

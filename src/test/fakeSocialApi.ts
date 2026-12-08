@@ -137,6 +137,8 @@ export function createFakeSocialApi(device: FakeApi): FakeSocialApi {
     created_at: c.created_at,
     edited_at: c.edited_at,
     reply_count: backend.comments.filter((r) => r.parent_id === c.id && !r.deleted && visible(r.author_id)).length,
+    like_count: backend.commentLikes.filter((l) => l.comment === c.id).length,
+    liked_by_me: backend.commentLikes.some((l) => l.comment === c.id && l.user === me()),
     author: author(c.author_id),
   });
   const summary = (id: string, listedAt: string): MemberSummary => {
@@ -266,6 +268,23 @@ export function createFakeSocialApi(device: FakeApi): FakeSocialApi {
         backend.likes.push({ user: acct.id, post: postId });
         inbox.notify(p.author_id, acct.id, 'like', { post_id: postId });
       }
+    },
+    async likeComment(commentId: string) {
+      guard('likeComment');
+      const acct = activeMember();
+      // Like the comment_likes rules: only a comment you can see (live, visible author, visible post).
+      const c = backend.comments.find((x) => x.id === commentId && !x.deleted && visible(x.author_id) && !!visiblePost(x.post_id));
+      if (!c) throw new AccountError('not_allowed');
+      if (!backend.commentLikes.some((l) => l.user === acct.id && l.comment === commentId)) {
+        backend.commentLikes.push({ user: acct.id, comment: commentId });
+        inbox.notify(c.author_id, acct.id, 'comment_like', { post_id: c.post_id, comment_id: c.id });
+      }
+    },
+    async unlikeComment(commentId: string) {
+      guard('unlikeComment');
+      const id = me();
+      backend.commentLikes = backend.commentLikes.filter((l) => !(l.user === id && l.comment === commentId));
+      inbox.unnotify((n) => n.type === 'comment_like' && n.actor_id === id && n.comment_id === commentId);
     },
     async unlike(postId: string) {
       guard('unlike');

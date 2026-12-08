@@ -425,6 +425,13 @@ async function journeys(v) {
     await type(page, /Write a comment|Add a comment|Comment/, 'Great light!');
     await evaluate(page, `$t.click([...document.querySelectorAll('.comment-form button')].find((b) => b.type === 'submit'))`);
     await see(page, 'Great light!');
+    // Heart both of bob's comments (the older one and the one just written).
+    await waitFor(page, `!!$t.control(/^Like comment by @bob, 0 likes/)`, 'the heart on a comment');
+    await click(page, /^Like comment by @bob, 0 likes/);
+    await waitFor(page, `!!$t.control(/^Unlike comment by @bob, 1 like$/)`, 'the comment heart');
+    await click(page, /^Like comment by @bob, 0 likes/);
+    await waitFor(page, `document.querySelectorAll('.comment__heart[aria-pressed=true]').length === 2`, 'both comment hearts');
+    await screenshot(page, `${v}-comment-hearts`);
   });
 
   await journey('post a browser-recorded video', v, async (page) => {

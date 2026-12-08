@@ -120,6 +120,7 @@ export class FakeBackend {
   /** Requests to follow private accounts, waiting for an answer. */
   followRequests: { requester: string; target: string; at: string }[] = [];
   likes: { user: string; post: string }[] = [];
+  commentLikes: { user: string; comment: string }[] = [];
   comments: FakeComment[] = [];
   /** Files in the post-media bucket: path → content type. */
   mediaFiles = new Map<string, string>();
@@ -424,6 +425,7 @@ export function createFakeApi(backend: FakeBackend = new FakeBackend(), initialS
         backend.accounts.delete(acct.id);
         backend.posts = backend.posts.filter((p) => p.author_id !== acct.id);
         backend.likes = backend.likes.filter((l) => l.user !== acct.id);
+        backend.commentLikes = backend.commentLikes.filter((l) => l.user !== acct.id);
         backend.comments = backend.comments.filter((c) => c.author_id !== acct.id);
         for (const f of [...backend.mediaFiles.keys()]) if (f.startsWith(`${acct.id}/`)) backend.mediaFiles.delete(f);
         backend.follows = backend.follows.filter((f) => f.follower !== acct.id && f.followee !== acct.id);

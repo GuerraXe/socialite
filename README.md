@@ -36,11 +36,11 @@ people, and [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
 | **Accounts** | Join with a username only. Get a 24-word **recovery key** (copy or download a file). Stay signed in on a device; **restore** on another device with the key or the file. Bot check on sign-up (Cloudflare Turnstile). Delete your account (with a plain list of what is deleted and kept). |
 | **Profiles** | Picture, header image, display name, bio, join date, counts, follower/following lists. Username change once per 30 days; look-alike and reserved names refused. |
 | **Posts** | Text up to 5,000 characters (links and @names become links), **up to 4 photos or 1 video** (photos shrunk and location data removed in the browser). Edit and delete your own. Single post pages with a shareable link. |
-| **Interactions** | Follow/unfollow (a **follow request** for private accounts), likes, comments with replies, reposts and quotes. Counts kept by the database. |
+| **Interactions** | Follow/unfollow (a **follow request** for private accounts), likes, comments with replies, **hearts on comments**, reposts and quotes. Counts kept by the database. |
 | **Feeds** | Home (people you follow + you), Everyone, Explore (recent posts, new members, most followed). Strictly newest first. |
 | **Search** | One box on Explore finds **people** (by username or display name; people you follow first, then exact names; private accounts show up, marked "private account") and **posts** containing every word typed, newest first. **#hashtags** in posts are links to their search. Results have their own address, so they survive a refresh and can be shared. Blocked, suspended and hidden members never appear. |
 | **Messages** | Private one-to-one chats and group chats (up to 50), live delivery, unread counts on the Messages tab, a **drop-down banner** when a message arrives in a chat you don't have open, and **Sent / Seen** under your last message (read receipts can be turned off). **Private but not end-to-end encrypted** (the site says so). Delete your own messages. |
-| **Notifications** | Follows, follow requests (Accept / Decline), likes, comments, replies, reposts, quotes and group activity, arriving live. Messages are **not** listed here: they have their own count and banner. |
+| **Notifications** | Follows, follow requests (Accept / Decline), likes (of posts and comments), comments, replies, reposts, quotes and group activity, arriving live. Messages are **not** listed here: they have their own count and banner. |
 | **Safety** | **Block** and **report** (posts, comments, profiles). **Privacy settings**: **private account** (only followers you accept see your posts; accounts start public), hide your profile from signed-out visitors, hide your follow lists, choose who can message you, **read receipts** on/off. **Account standing** page with appeals. |
 | **Moderation** | For moderators and admins only (checked by the database): report queue, remove/restore, clear profile details, suspend, ban, appeals, an append-only history, team management. See [docs/MODERATION.md](docs/MODERATION.md). |
 | **Display** | **Dark mode**: follows the device's light/dark setting, or pick Light or Dark in Settings. Larger text option. Both saved on the device. |
@@ -180,6 +180,7 @@ plain SQL files in [supabase/migrations/](supabase/migrations/), applied in orde
 | `20261210120000_moderation_privacy.sql` | Blocking, reports, moderation, privacy settings, spam limits |
 | `20261211120000_search.sql` | Search for people and posts (turns on Supabase's built-in `pg_trgm` extension for fast name search) |
 | `20261212120000_private_accounts_receipts.sql` | Private accounts and follow requests, read receipts, messages taken out of Notifications |
+| `20261213120000_comment_likes.sql` | Hearts on comments, with a count and a "liked your comment" notification |
 
 To apply them to a project (do the **testing** project first, check it, then the **live** one):
 
@@ -296,7 +297,7 @@ PostgreSQL respectively; ask for help the first time.
 
 ## Testing
 
-**Automated (`npm test`, 635 tests, about a minute, no setup):** the database rules on the real migrations, as
+**Automated (`npm test`, 649 tests, about a minute, no setup):** the database rules on the real migrations, as
 signed-out visitors, members, other members, moderators and admins (including every moderator function refused to
 members); the two server functions; and every journey clicked through in a simulated browser. What each file
 proves: [docs/TESTING-ACCOUNTS.md](docs/TESTING-ACCOUNTS.md) Part A.

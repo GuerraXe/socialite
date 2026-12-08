@@ -74,6 +74,7 @@ export interface ConversationDetails {
 export type NotificationType =
   | 'follow'
   | 'like'
+  | 'comment_like'
   | 'comment'
   | 'reply'
   | 'repost'

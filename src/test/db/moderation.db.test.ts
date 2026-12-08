@@ -973,11 +973,15 @@ describe('privacy audit: what each role can reach', () => {
 
   it('lets signed-out visitors read only public profile and post data', async () => {
     expect(await readable('anon')).toEqual([
+      'comment_likes.comment_id',
+      'comment_likes.created_at',
+      'comment_likes.user_id',
       'comments.author_id',
       'comments.body',
       'comments.created_at',
       'comments.edited_at',
       'comments.id',
+      'comments.like_count',
       'comments.parent_id',
       'comments.post_id',
       'comments.reply_count',

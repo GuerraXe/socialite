@@ -16,7 +16,7 @@ npm install
 npm test
 ```
 
-You should see **635 passed**. Here is what each group proves:
+You should see **649 passed**. Here is what each group proves:
 
 | Test file | What it proves |
 |---|---|
@@ -27,6 +27,7 @@ You should see **635 passed**. Here is what each group proves:
 | `src/test/db/moderation.db.test.ts` (55 tests) | The **blocking, reporting, moderation, privacy and spam rules** on the real database. A block hides both people from each other everywhere (profiles, posts, comments, reposts, notifications, chats) and stops follows, comments and messages both ways. Privacy settings hide profiles from guests, hide follow lists, and refuse new chats. **Every moderator function refuses members ("not allowed") and signed-out visitors**; moderators can't ban, act on staff or on themselves; admins can't act on admins. Removals, suspensions, bans, appeals (once each) and the append-only history behave as documented. Each spam limit (new accounts, repeats, links, uploads, sign-ups per address) is tested. A **privacy audit** lists every column and function a signed-out visitor can reach and fails if anything new appears. |
 | `src/test/db/search.db.test.ts` (9 tests) | The **search rules** on the real database. People are found by username or display name in the stated order (exact username first), `%` and `_` are treated as ordinary characters, and results stop at 50. Posts must contain every word (word starts count, `#` and capitals are ignored), newest first, paging without repeats. **Search never shows anything the normal pages hide**: blocked, suspended and guest-hidden members, and deleted posts. |
 | `src/test/db/private.db.test.ts` (13 tests) | The **private account and read-receipt rules** on the real database. Strangers and guests can't see a private account's posts, likes, comments, media or follow lists by any route, but can find the profile; following sends a request instead; only the owner can accept or decline; accepting makes the follow and tells the requester; going public accepts everyone waiting; a block clears requests; private posts can't be reposted or quoted. Messages no longer create notifications. Read marks are shown only when **both** people have read receipts on. |
+| `src/test/db/commentLikes.db.test.ts` (8 tests) | **Hearts on comments**: one per member per comment, only as yourself, only on comments you can see (not deleted, not across a block, not on a private account you don't follow, not while suspended), counted by the database, a "liked your comment" notification (never for your own), all taken back on un-heart or account deletion, and a 300-an-hour limit. |
 | `src/test/db/media-parity.db.test.ts` | The website's media and comment limits match the database's exactly (sizes, lengths, counts, the storage bucket). |
 | `src/test/db/rules-parity.db.test.ts` | The website's form checks (names, bios, **post text**) agree exactly with the database's rules. |
 | `src/test/functions/functions.test.ts` (21 tests) | The two server functions (`create-profile`, `delete-account`), connected to the real database rules. It proves they refuse requests without a valid login, refuse sign-ups when the bot check fails or isn't set up, and **only ever act on the caller's own account**, even if a request names someone else. It also checks the limit of 3 new accounts a day per network address. |
@@ -42,6 +43,7 @@ You should see **635 passed**. Here is what each group proves:
 | `src/test/search.test.tsx` (8 tests) | Search clicked through: the search box, people and post results, an address that opens results directly (so they survive a refresh), "nothing found" wording, following a **#hashtag** link, and "Show all" for long people lists. |
 | `src/test/info.test.tsx` (4 tests) | The Rules and Privacy pages, their links from every page, no "under construction" left anywhere, and the optional contact address accepting only an email or an `https://` address. |
 | `src/test/private.test.tsx` (11 tests) | Private accounts, follow requests, the message banner and Sent/Seen clicked through: the locked profile, Follow → Requested → cancel, Accept and Decline on Notifications, going public, search marking private accounts and putting people you follow first, banners opening the chat (and never for the chat you're reading), **Sent then Seen** shown under the bubble (never over the words), no Seen when read receipts are off. |
+| `src/test/commentLikes.test.tsx` (4 tests) | Comment hearts clicked through: on your own and others' comments, taking one back, the author's notification, putting it back when saving fails, and guests asked to join. `src/test/embeds.test.ts` checks every database join to profiles names its link (the cause of the first live comment bug). |
 | `src/test/preferences.test.ts`, `src/test/contrast.test.ts` | Text size and **dark mode** are saved on the device, applied before the page draws, and every text colour meets WCAG AA contrast in **both** light and dark. |
 | `src/test/accountFlows.test.tsx` (24 tests) | Every journey clicked through as a person would: sign up, duplicate username, restore on a second "device" (by typing the words and by opening the file), wrong key, unknown key, sign out, delete, change name/bio/username, and an interrupted sign-up. |
 
@@ -422,7 +424,8 @@ in two browsers (or one normal and one private window).
    on **Messages**, but **nothing new on Notifications**. Clicking the banner opens the chat.
 5. As A: reply. Under the reply it says **Sent**; once B opens the chat it changes to **Seen** within about 8 seconds.
    As B: turn **Read receipts** off: A sees only **Sent** from then on.
-6. **Settings → Display → Appearance**: try **Dark**, **Light** and **Same as this device**. Refresh: the choice stays.
+6. **Comment hearts:** on any post, press the heart next to a comment (yours or someone else's): it turns pink with a count. The comment's author gets "liked your comment". Press it again to take it back.
+7. **Settings → Display → Appearance**: try **Dark**, **Light** and **Same as this device**. Refresh: the choice stays.
 
 ### B7. After publishing: checking the live site (about 30 minutes)
 
