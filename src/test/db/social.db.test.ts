@@ -353,8 +353,18 @@ describe('people lists', () => {
     const ids = rows.map((r) => r.id);
     expect(ids[0]).toBe(big);
     expect(rows[0]!.follower_count).toBe(12);
-    expect(ids).toContain(small);
-    expect(ids).not.toContain(nobody);
+    // Other tests leave many one-follower accounts, so "small" can sit past the
+    // first page: read every page before looking for it.
+    const everyone = [...ids];
+    for (let last: Member | undefined = rows[rows.length - 1]; last; ) {
+      const page: Member[] = (
+        await t.as<Member>('anon', 'select * from public.popular_members($1, $2, 100)', [last.follower_count, last.id])
+      ).rows;
+      everyone.push(...page.map((r) => r.id));
+      last = page.length === 100 ? page[page.length - 1] : undefined;
+    }
+    expect(everyone).toContain(small);
+    expect(everyone).not.toContain(nobody);
     const countsInOrder = rows.map((r) => r.follower_count);
     expect(countsInOrder).toEqual([...countsInOrder].sort((a, b) => b - a));
 
