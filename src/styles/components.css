@@ -216,6 +216,7 @@
 .account-card { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-3); }
 .account-card__status { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
 .logo__mark-bg { fill: var(--color-brand); }
+.logo__mark-gap { stroke: var(--color-brand); }
 
 /* ---------- Accounts: inputs, status lines ---------- */
 .field__status { font-size: var(--text-sm); color: var(--color-success); font-weight: 600; margin: var(--space-2) 0 0; }
