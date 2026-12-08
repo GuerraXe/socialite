@@ -6,8 +6,31 @@ SociaLite is a small, chronological, ad-free social network. Posts appear in the
 ranking, no recommendations, no ads. People join with only a username (no email, no password) and keep a 24-word
 recovery key to sign in on other devices.
 
-Version **0.6.0**, first public release candidate. See [Known limitations](#known-limitations) before inviting
-people, and [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
+## Try it
+
+### 👉 **https://guerraxe.github.io/socialite/**
+
+Nothing to install: it works in any modern browser, on a computer or a phone.
+
+1. **Look around first.** You can read posts and profiles without an account.
+2. **Join:** press **Sign in or join → Create account**, pick a username, and pass the quick "are you human" check.
+   No email or password.
+3. **Save your 24-word recovery key.** Copy it or download the file. It is the only way back into your account on
+   another device or after clearing your browser. **Nobody can reset it for you.**
+4. **Use it:** post text, photos or a short video; follow people; like, comment and heart comments; send private
+   messages and group chats.
+5. **Make it yours:** **Settings** has dark mode, larger text, a private account, read receipts and who can message
+   you.
+
+On another phone or computer, use **Sign in or join → Restore account** with your 24 words or the recovery file.
+Read the [Rules](https://guerraxe.github.io/socialite/#/rules) and
+[Privacy](https://guerraxe.github.io/socialite/#/privacy) pages before posting. You must be at least 13.
+Messages are private but **not end-to-end encrypted**.
+
+Everything below is for running your own copy or working on the code.
+
+Version **0.9.0**. See [Known limitations](#known-limitations) and [ARCHITECTURE.md](ARCHITECTURE.md) for the
+full design.
 
 ---
 
