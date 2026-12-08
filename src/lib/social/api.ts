@@ -401,7 +401,7 @@ export function createSupabaseSocialApi(client: SupabaseClient, storage?: Storag
       const { data, error } = await client
         .from('comments')
         .insert({ post_id: postId, body, parent_id: parentId })
-        .select('id, post_id, parent_id, body, created_at, edited_at, reply_count, author:profiles(id, username, display_name, avatar_path)')
+        .select('id, post_id, parent_id, body, created_at, edited_at, reply_count, author:profiles!comments_author_id_fkey(id, username, display_name, avatar_path)')
         .single();
       if (error) throw socialFailure(error);
       const row = data as unknown as Omit<Comment, 'author'> & { author: Json };
