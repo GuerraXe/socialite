@@ -12,6 +12,10 @@
   font-size: var(--text-xl);
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1;
+  /* Trim the line box to the capital letters so the word centres on the mark
+     by what you see, not by the invisible space above and below the text. */
+  text-box: trim-both cap alphabetic;
 }
 .logo__word span { color: var(--color-accent); }
 
