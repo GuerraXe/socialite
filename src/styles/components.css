@@ -17,7 +17,9 @@
      by what you see, not by the invisible space above and below the text. */
   text-box: trim-both cap alphabetic;
 }
-.logo__word span { color: var(--color-accent); }
+/* "a" and "L" leave a wider gap than the other letters, which split the name
+   in two; pull "Lite" in so SociaLite reads as one word. */
+.logo__word span { color: var(--color-accent); margin-left: -0.06em; }
 
 /* ---------- Icon ---------- */
 .icon { width: 1.25em; height: 1.25em; display: inline-block; vertical-align: middle; }
