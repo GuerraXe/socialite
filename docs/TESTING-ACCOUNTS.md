@@ -468,7 +468,7 @@ them to me before inviting people.
 | What you see | Likely cause |
 |---|---|
 | "Supabase did not accept the sign-in: … provider is disabled" | Step 2: Web3 Wallet / Ethereum is not switched on. |
-| "Supabase did not accept the sign-in: … URI / domain …" | Step 3: the address in the browser bar isn't in **Redirect URLs** (check `localhost` vs `127.0.0.1`, and the port). |
+| "Supabase did not accept the sign-in: … URI / domain …" | Step 3: the address in the browser bar isn't in **Redirect URLs** (check `localhost` vs `127.0.0.1`, and the port). On the published site, **Redirect URLs** needs both `https://<name>.github.io/socialite/**` and the bare `https://<name>.github.io/`: Supabase checks the bare address for every sign-in from a real website. |
 | "Sign-ups are switched off: the bot check is not configured" | `TURNSTILE_SECRET_KEY` was not set for the functions (step 5). |
 | "This website address is not allowed to use the SociaLite server" | `ALLOWED_ORIGINS` is missing your address (step 5). |
 | "Something went wrong on the server" on Create Account | The functions aren't deployed, or `db push` wasn't run. Check **Edge Functions → Logs** in the dashboard. |

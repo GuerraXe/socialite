@@ -133,7 +133,7 @@ Make **two** Supabase projects (both free): one for testing (`socialite-dev`) an
    | | Testing project | Live project |
    |---|---|---|
    | Site URL | `http://localhost:5173` | `https://<your-github-name>.github.io/socialite/` |
-   | Redirect URLs | `http://localhost:5173/**` | `https://<your-github-name>.github.io/socialite/**` |
+   | Redirect URLs | `http://localhost:5173/**` | `https://<your-github-name>.github.io/socialite/**` **and** `https://<your-github-name>.github.io/` (Supabase's sign-in check also requires the bare site address; without it every sign-in on the live site fails with "…Domain that does not match the one in URI…") |
 
    If you name the GitHub repository something other than `socialite`, use that name instead everywhere.
 4. **Database, storage and live updates**: see [Database setup and migrations](#database-setup-and-migrations).
