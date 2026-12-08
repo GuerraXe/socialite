@@ -1,0 +1,101 @@
+# Weekly database backup (Supabase's free plan keeps none).
+#
+# Saves the database (accounts' roles, the table layout, and all rows) as an
+# ENCRYPTED file attached to this workflow run, kept for 90 days. The dump
+# includes private messages, so it is encrypted with a passphrase only you
+# know before it leaves the runner: anyone who can see the run sees only
+# scrambled bytes.
+#
+# Photos and videos (Supabase Storage) are NOT included; see README "Backups".
+#
+# Needs two repository SECRETS (Settings -> Secrets and variables -> Actions ->
+# Secrets). Until both are set this job does nothing and says so.
+#   SUPABASE_DB_URL     Supabase dashboard -> Connect -> "Session pooler"
+#                       connection string, with your database password filled in.
+#   BACKUP_PASSPHRASE   A long passphrase you make up and keep somewhere safe.
+#                       Without it a backup can't be opened, by anyone.
+name: Weekly database backup
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets are set
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backup skipped: add the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets (see README, Backups)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: supabase/setup-cli@v1
+        if: steps.ready.outputs.go == 'true'
+        with:
+          version: latest
+
+      - name: Dump the database
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          mkdir backup
+          # Commands from Supabase's guide "Automated backups using GitHub Actions".
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/data.sql --data-only --use-copy \
+            -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          ls -l backup
+
+      - name: Check that the backup restores
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          # Restores into a throwaway local database on the runner, exactly as you would restore for real.
+          mkdir -p "$RUNNER_TEMP/restore-check" && cd "$RUNNER_TEMP/restore-check"
+          supabase init
+          supabase db start
+          psql --single-transaction --variable ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/backup/roles.sql" \
+            --file "$GITHUB_WORKSPACE/backup/schema.sql" \
+            --command 'SET session_replication_role = replica' \
+            --file "$GITHUB_WORKSPACE/backup/data.sql" \
+            --dbname postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          supabase stop --no-backup
+
+      - name: Encrypt it
+        id: enc
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          name="socialite-db-$(date -u +%Y-%m-%d)"
+          tar -czf "$name.tar.gz" -C backup .
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz" <<< "$BACKUP_PASSPHRASE"
+          # Remove every unencrypted copy before anything is uploaded.
+          shred -u "$name.tar.gz" backup/*.sql
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          name: ${{ steps.enc.outputs.name }}
+          path: ${{ steps.enc.outputs.name }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

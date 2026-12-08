@@ -1,0 +1,13 @@
+# Supabase CLI settings for SociaLite. Used by `npx supabase functions deploy`
+# and `npx supabase db push`.
+project_id = "socialite"
+
+# Both functions check the caller's login token themselves, by asking Supabase
+# Auth (see getCaller in functions/_shared/server.ts). The gateway's own JWT
+# check is switched off because it does not work with Supabase's newer
+# publishable keys / signing keys; the function-level check is stricter anyway.
+[functions.create-profile]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

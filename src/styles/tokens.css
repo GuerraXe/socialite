@@ -1,0 +1,138 @@
+/*
+ * SociaLite design tokens. Every colour, size and radius in the app comes
+ * from here. src/test/contrast.test.ts checks text/background pairs for
+ * WCAG AA contrast, so change values here and rerun the tests.
+ */
+:root {
+  /* Neutrals: warm paper, not corporate grey */
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f3f0eb;
+  --color-border: #e3ded6;
+  --color-border-strong: #c9c1b5;
+  --color-text: #1f1c19;
+  --color-text-muted: #5f5850;
+
+  /* Accent: a readable deepening of the logo pink */
+  --color-accent: #d1005f;
+  --color-accent-hover: #a8004c;
+  --color-accent-soft: #fdeef4;
+  --color-on-accent: #ffffff;
+  /* The logo's own pink, used only for the brand mark (not for text) */
+  --color-brand: #ff0a78;
+
+  /* Status */
+  --color-danger: #b42318;
+  --color-danger-soft: #fdf0ef;
+  --color-notice-text: #6b4400;
+  --color-notice-soft: #fff7e3;
+  --color-notice-border: #e8c878;
+  --color-success: #1d7340;
+  --color-success-soft: #eef8f1;
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --leading: 1.6;
+  --leading-tight: 1.25;
+
+  /* Space (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --border: 1px solid var(--color-border);
+  --shadow-panel: 0 1px 0 rgba(31, 28, 25, 0.04);
+
+  /* Layout */
+  --sidebar-width: 232px;
+  --content-width: 640px;
+  --aside-width: 264px;
+  --topbar-height: 56px;
+  --tabbar-height: 64px;
+
+  /* Lets the browser draw form controls and scrollbars to match. */
+  color-scheme: light;
+
+  /* Motion: short and only where it helps */
+  --transition-fast: 120ms ease-out;
+}
+
+/*
+ * Dark mode. It follows the device unless the person picks Light or Dark in
+ * Settings (saved as data-theme on <html>). Both blocks must stay identical:
+ * src/test/contrast.test.ts checks that, and checks these colours too.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #141210;
+    --color-surface: #1c1916;
+    --color-surface-sunken: #25211d;
+    --color-border: #38322c;
+    --color-border-strong: #5e554b;
+    --color-text: #f2ede6;
+    --color-text-muted: #b5aca1;
+    --color-accent: #ff5c9e;
+    --color-accent-hover: #ff85b6;
+    --color-accent-soft: #3a1527;
+    --color-on-accent: #1a0710;
+    --color-brand: #ff0a78;
+    --color-danger: #ff8a7f;
+    --color-danger-soft: #3a1714;
+    --color-notice-text: #f3c46a;
+    --color-notice-soft: #31250f;
+    --color-notice-border: #6e5420;
+    --color-success: #72d39c;
+    --color-success-soft: #112a1c;
+    --shadow-panel: 0 1px 0 rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #141210;
+  --color-surface: #1c1916;
+  --color-surface-sunken: #25211d;
+  --color-border: #38322c;
+  --color-border-strong: #5e554b;
+  --color-text: #f2ede6;
+  --color-text-muted: #b5aca1;
+  --color-accent: #ff5c9e;
+  --color-accent-hover: #ff85b6;
+  --color-accent-soft: #3a1527;
+  --color-on-accent: #1a0710;
+  --color-brand: #ff0a78;
+  --color-danger: #ff8a7f;
+  --color-danger-soft: #3a1714;
+  --color-notice-text: #f3c46a;
+  --color-notice-soft: #31250f;
+  --color-notice-border: #6e5420;
+  --color-success: #72d39c;
+  --color-success-soft: #112a1c;
+  --shadow-panel: 0 1px 0 rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+:root[data-text-size='large'] {
+  font-size: 112.5%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+  }
+}
